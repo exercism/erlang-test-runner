@@ -25,7 +25,7 @@ main([Exercise, InputDir, OutputDir]) ->
 %% Internal functions
 %%====================================================================
 
--spec write_result(string(), file:filename_all()) -> ok.
+-spec write_result(binary(), file:filename_all()) -> ok.
 write_result(Content, OutputDir) ->
     ResultJsonPath = filename:join(OutputDir, "results.json"),
     {ok, FD} = file:open(ResultJsonPath, [write]),
