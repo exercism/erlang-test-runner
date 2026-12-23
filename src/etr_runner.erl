@@ -16,7 +16,7 @@
 -type fail_result() :: #{
     version := version(),
     status := fail,
-    tests := [pass_entry() | fail_entry()]
+    tests := [entry()]
 }.
 
 -type pass_result() :: #{
@@ -38,7 +38,8 @@
 }.
 -type error_entry() :: #{
     status := error,
-    name := string() | binary()
+    name := string() | binary(),
+    message := string() | binary()
 }.
 
 -spec run(module(), [erl_parse:abstract_form()]) -> result().
@@ -75,21 +76,37 @@ run_case(Module, Fun, false) ->
     {atom_to_binary(Fun, utf8), run_case(erlang:make_fun(Module, Fun, 0))};
 run_case(Module, Gen, true) ->
     Runner = fun({Description, {_Line, Fun}}) -> {list_to_binary(Description), run_case(Fun)} end,
-    case Module:Gen() of
-        {_, {_, _}} = Case -> Runner(Case);
-        L when is_list(L) -> lists:map(Runner, L)
+    RunAll = fun() ->
+        case Module:Gen() of
+            {_, {_, _}} = Case -> Runner(Case);
+            L when is_list(L) -> lists:map(Runner, L)
+        end
+    end,
+    case run_case(RunAll) of
+        {pass, Results} -> Results;
+        Crash -> {atom_to_binary(Gen, utf8), Crash}
     end.
 
--spec run_case(fun(() -> Result)) -> {pass, Result} | {fail, term()}.
+-spec run_case(fun(() -> Result)) -> {pass, Result} | {fail, term()} | {error, term()}.
 run_case(Fun) ->
     {Self, Ref} = {self(), make_ref()},
     {Pid, MonRef} = erlang:spawn_monitor(fun() -> Self ! {Ref, Fun()} end),
     receive
         {Ref, Anything} ->
             {pass, sweep_inbox(Ref, MonRef, Anything)};
-        {'DOWN', MonRef, process, Pid, {Exception, _}} ->
-            {fail, Exception}
+        {'DOWN', MonRef, process, Pid, Reason} ->
+            classify(Reason)
     end.
+
+%% Only a failed assertion is a failure, any other reason means that the solution crashed.
+-spec classify(term()) -> {fail, term()} | {error, term()}.
+classify({{Assertion, Info}, _Stack} = Reason) when is_atom(Assertion), is_list(Info) ->
+    case atom_to_list(Assertion) of
+        "assert" ++ _ -> {fail, {Assertion, Info}};
+        _ -> {error, Reason}
+    end;
+classify(Reason) ->
+    {error, Reason}.
 
 -spec sweep_inbox(reference(), reference(), Result) -> Result.
 sweep_inbox(Ref, MRef, Result) ->
@@ -114,6 +131,12 @@ grade_test({Name, {fail, Exception}}, Abstract) ->
         status => fail,
         message => Message,
         test_code => find_test_code(Abstract, Exception)
+    };
+grade_test({Name, {error, Reason}}, _Abstract) ->
+    #{
+        name => Name,
+        status => error,
+        message => unicode:characters_to_binary(etr_humanize:crash(Reason))
     }.
 
 find_test_code(Abstract, Exception) ->
@@ -127,11 +150,10 @@ find_test_code(Abstract, Exception) ->
     Fun = hd(lists:reverse(Funs)),
     unicode:characters_to_binary(erl_pp:form(Fun)).
 
--spec get_status([entry()]) -> pass | fail | error.
-get_status(Tests) -> get_status(Tests, pass).
-
--spec get_status([entry()], pass | fail | error) -> pass | fail | error.
-get_status([], Status) -> Status;
-get_status([#{status := error} | _], _) -> error;
-get_status([#{status := fail} | T], _) -> get_status(T, fail);
-get_status([_ | T], Status) -> get_status(T, Status).
+%% The overall status `error` is reserved for solutions whose tests could not run at all.
+-spec get_status([entry()]) -> pass | fail.
+get_status(Tests) ->
+    case lists:all(fun(#{status := Status}) -> Status =:= pass end, Tests) of
+        true -> pass;
+        false -> fail
+    end.

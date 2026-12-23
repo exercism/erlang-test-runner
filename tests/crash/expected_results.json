@@ -1,0 +1,41 @@
+{
+  "status": "fail",
+  "version": 2,
+  "tests": [
+    {
+      "name": "divides",
+      "status": "pass"
+    },
+    {
+      "message": "The test crashed with an exception error: an error occurred when evaluating an arithmetic expression\n  in operator  div/2\n     called as 4 div 0\n  in call from crash:divide/2 (crash.erl:5)\n  in call from crash_tests:'-2_divide_by_zero_test_/0-fun-1-'/0 (crash_tests.erl:9)",
+      "name": "runtime error",
+      "status": "error"
+    },
+    {
+      "message": "The test process exited with the reason `stopped`",
+      "name": "exit",
+      "status": "error"
+    },
+    {
+      "message": "The test crashed with an exception error: {nocatch,oops}\n  in function  crash:throws/0 (crash.erl:9)\n  in call from crash_tests:'-4_throw_test_/0-fun-1-'/0 (crash_tests.erl:15)",
+      "name": "throw",
+      "status": "error"
+    },
+    {
+      "message": "The test crashed with an exception error: undefined function crash:missing/0\n  in function  crash_tests:'-5_undefined_function_test_/0-fun-1-'/0 (crash_tests.erl:18)",
+      "name": "undefined function",
+      "status": "error"
+    },
+    {
+      "message": "The expression `\"crash : divide ( 4 , 2 )\"` was expected to return a value that equals the value `3`, though the returned value `2` is different",
+      "name": "failed assertion",
+      "status": "fail",
+      "test_code": "'6_assertion_test_'() ->\n    {\"failed assertion\",\n     {21,\n      fun() ->\n             begin\n                 fun() ->\n                        X__X = 3,\n                        case crash:divide(4, 2) of\n                            X__X ->\n                                ok;\n                            X__V ->\n                                error({assertEqual,\n                                       [{module, crash_tests},\n                                        {line, 21},\n                                        {expression,\n                                         \"crash : divide ( 4 , 2 )\"},\n                                        {expected, X__X},\n                                        {value, X__V}]})\n                        end\n                 end()\n             end\n      end}}.\n"
+    },
+    {
+      "message": "The test crashed with an exception error: an error occurred when evaluating an arithmetic expression\n  in operator  div/2\n     called as 4 div 0\n  in call from crash:divide/2 (crash.erl:5)\n  in call from crash_tests:'7_setup_test_'/0 (crash_tests.erl:24)",
+      "name": "7_setup_test_",
+      "status": "error"
+    }
+  ]
+}

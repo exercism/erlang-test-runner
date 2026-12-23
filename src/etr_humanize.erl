@@ -1,6 +1,6 @@
 -module(etr_humanize).
 
--export([assertion/1, compilation/1, module_name/2]).
+-export([assertion/1, compilation/1, crash/1, module_name/2]).
 
 -spec assertion({atom(), proplists:proplist()}) -> iodata().
 assertion({assertStringEqual, Info}) ->
@@ -75,6 +75,25 @@ compilation([Unknown | _]) ->
         "this error info: ~p.",
         [Unknown]
     ).
+
+-spec crash(term()) -> unicode:chardata().
+crash({Reason, [{_, _, _, _} | _] = Stack}) ->
+    Options = #{stack_trim_fun => fun(Module, _, _) -> Module =:= etr_runner end},
+    [
+        "The test crashed with an ",
+        erl_error:format_exception(error, Reason, lists:map(fun shorten_path/1, Stack), Options)
+    ];
+crash(Reason) ->
+    io_lib:format("The test process exited with the reason `~tp`", [Reason]).
+
+shorten_path({Module, Function, Args, Info}) ->
+    {Module, Function, Args, [
+        case Item of
+            {file, File} -> {file, filename:basename(File)};
+            _ -> Item
+        end
+     || Item <- Info
+    ]}.
 
 -spec module_name(module(), module()) -> unicode:chardata().
 module_name(Module, Expected) ->
