@@ -168,16 +168,16 @@ check_result(Config) ->
     {ok, JSON} = file:read_file(
         filename:join([?config(priv_dir, Config), ?config(folder_name, Config), "results.json"])
     ),
-    #{<<"version">> := Version, <<"status">> := Status} = R = jsx:decode(JSON),
+    #{<<"features">> := Features, <<"status">> := Status} = R = jsx:decode(JSON),
     ct:log("Testresults: ~p", [R]),
-    {Version, Status}.
+    {Features, Status}.
 
-'$handle_undefined_function'(F, A) ->
-    case {lists:member(F, ?EXERCISES), A} of
+'$handle_undefined_function'(E, A) ->
+    case {lists:member(E, ?EXERCISES), A} of
         {true, [Config]} ->
             run_docker(Config),
-            {V, S} = check_result(Config),
-            ?assertEqual(2, V),
+            {F, S} = check_result(Config),
+            ?assertEqual(#{<<"tests">> => [<<"results_per_test">>]}, F),
             ?assertMatch(<<"pass">>, S);
         _ ->
             error(undef)

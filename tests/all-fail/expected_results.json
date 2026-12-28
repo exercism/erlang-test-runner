@@ -56,5 +56,7 @@
       "test_code": "'9_year_divisible_by_200_not_divisible_by_400_in_common_year_test_'() ->\n    {\"year divisible by 200, not divisible by 400 in common year\",\n     {54,\n      fun() ->\n             begin\n                 fun() ->\n                        X__T = is_process_alive(self()),\n                        case not all_fail:leap_year(1800) of\n                            X__T ->\n                                ok;\n                            X__V ->\n                                error({assert,\n                                       [{module, all_fail_tests},\n                                        {line, 54},\n                                        {expression,\n                                         \"not ( all_fail : leap_year ( \"\n                                         \"1800 ) )\"},\n                                        {expected, true},\n                                        case not X__T of\n                                            X__V ->\n                                                {value, false};\n                                            _ ->\n                                                {not_boolean, X__V}\n                                        end]})\n                        end\n                 end()\n             end\n      end}}.\n"
     }
   ],
-  "version": 2
+  "features": {
+    "tests": ["results_per_test"]
+  }
 }

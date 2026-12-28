@@ -39,13 +39,13 @@ compile_and_run(InputDir, Exercise) ->
             etr_runner:run(Module, Abstract);
         {error, {module_name, Module, Expected}} ->
             #{
-                version => 2,
+                features => etr_runner:features(),
                 status => error,
                 message => unicode:characters_to_binary(etr_humanize:module_name(Module, Expected))
             };
         {error, Errors} ->
             #{
-                version => 2,
+                features => etr_runner:features(),
                 status => error,
                 message => iolist_to_binary(etr_humanize:compilation(Errors))
             }

@@ -18,9 +18,11 @@
     wrong_module_name/1
 ]).
 
--define(assertVersion(Expr), ?assertMatch(#{version := 2}, Expr)).
+-define(assertFeatures(Expr),
+    ?assertMatch(#{features := #{tests := [<<"results_per_test">>]}}, Expr)
+).
 -define(assertTopLevel(Status, Expr),
-    ?assertVersion(Expr),
+    ?assertFeatures(Expr),
     ?assertMatch(#{status := Status}, Expr)
 ).
 

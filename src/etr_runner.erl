@@ -1,26 +1,26 @@
 -module(etr_runner).
 
--export([run/2]).
+-export([features/0, run/2]).
 -export_type([result/0, error_result/0, fail_result/0, pass_result/0]).
 
 -type result() :: error_result() | fail_result() | pass_result().
--type version() :: 2.
+-type features() :: #{tests := [binary(), ...]}.
 
 -type error_result() :: #{
-    version := version(),
+    features := features(),
     status := error,
     message := binary(),
     tests => [entry()]
 }.
 
 -type fail_result() :: #{
-    version := version(),
+    features := features(),
     status := fail,
     tests := [entry()]
 }.
 
 -type pass_result() :: #{
-    version := version(),
+    features := features(),
     status := pass,
     tests := [pass_entry()]
 }.
@@ -42,6 +42,10 @@
     message := string() | binary()
 }.
 
+-spec features() -> features().
+features() ->
+    #{tests => [<<"results_per_test">>]}.
+
 -spec run(module(), [erl_parse:abstract_form()]) -> result().
 run(Module, Abstract) ->
     TestModule = get_test_module_from(Module),
@@ -53,7 +57,7 @@ run(Module, Abstract) ->
     Results = [run_case(TestModule, Fun, Gen) || {Fun, Gen} <- TestFuns],
     Tests = lists:flatten([grade_test(Result, Abstract) || Result <- Results]),
     #{
-        version => 2,
+        features => features(),
         status => get_status(Tests),
         tests => Tests
     }.

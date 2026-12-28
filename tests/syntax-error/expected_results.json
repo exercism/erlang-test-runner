@@ -1,5 +1,7 @@
 {
   "message": "Could not parse the file 'syntax_error.erl' at line 1: syntax error before: ",
   "status": "error",
-  "version": 2
+  "features": {
+    "tests": ["results_per_test"]
+  }
 }
