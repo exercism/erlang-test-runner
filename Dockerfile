@@ -1,4 +1,4 @@
-FROM hexpm/erlang:29.2-alpine-3.24.4 AS erlang
+FROM hexpm/erlang:29.2-alpine-3.25.1 AS erlang
 
 WORKDIR /app
 
